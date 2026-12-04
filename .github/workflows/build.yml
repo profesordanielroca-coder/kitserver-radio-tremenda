@@ -47,7 +47,16 @@ jobs:
             $content = $content.Replace("using namespace stdext;", "")
             [System.IO.File]::WriteAllText($path, $content)
           }
-          
+                - name: Corregir conflicto de data
+        shell: powershell
+        working-directory: kitserver2010/src
+        run: |
+          $path = (Resolve-Path "hook.cpp").Path
+          $content = [System.IO.File]::ReadAllText($path)
+          $content = $content -creplace '(?<![\w:.>])data(?=\s*\[)', '::data'
+          $content = $content.Replace("memcpy(data,", "memcpy(::data,")
+          $content = $content.Replace("sizeof(data)", "sizeof(::data)")
+          [System.IO.File]::WriteAllText($path, $content)
       - name: Compilar Kitserver x86
         shell: cmd
         working-directory: kitserver2010/src

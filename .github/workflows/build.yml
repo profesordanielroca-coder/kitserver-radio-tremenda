@@ -36,7 +36,18 @@ jobs:
 
           "DX_INCLUDE=$($inc.DirectoryName)" >> $env:GITHUB_ENV
           "DX_LIB=$($lib.DirectoryName)" >> $env:GITHUB_ENV
-
+          
+      - name: Adaptar codigo antiguo a VS2022
+        shell: powershell
+        working-directory: kitserver2010/src
+        run: |
+          foreach ($file in @("shared.h", "configs.h", "lang.h")) {
+            $path = (Resolve-Path $file).Path
+            $content = [System.IO.File]::ReadAllText($path)
+            $content = $content.Replace("using namespace stdext;", "")
+            [System.IO.File]::WriteAllText($path, $content)
+          }
+          
       - name: Compilar Kitserver x86
         shell: cmd
         working-directory: kitserver2010/src

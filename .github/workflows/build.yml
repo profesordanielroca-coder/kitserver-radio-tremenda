@@ -48,15 +48,34 @@ jobs:
             [System.IO.File]::WriteAllText($path, $content)
           }
 
-      - name: Corregir conflicto de data
+      - name: Corregir conflictos de data
         shell: powershell
         working-directory: kitserver2010/src
         run: |
-          $path = (Resolve-Path "hook.cpp").Path
+          foreach ($file in @("hook.cpp", "afsio.cpp", "afs2fs.cpp", "kserv.cpp", "dllinit.h")) {
+            $path = (Resolve-Path $file).Path
+            $content = [System.IO.File]::ReadAllText($path)
+            $content = $content -creplace '(?<![\w:.>])data(?=\s*\[\s*[A-Z_]+\w*\s*\])', '::data'
+            $content = $content.Replace("memcpy(data,", "memcpy(::data,")
+            $content = $content.Replace("ZeroMemory(data,", "ZeroMemory(::data,")
+            $content = $content.Replace("sizeof(data)", "sizeof(::data)")
+            [System.IO.File]::WriteAllText($path, $content)
+          }
+
+      - name: Corregir lectura de configuraciones
+        shell: powershell
+        working-directory: kitserver2010/src
+        run: |
+          $path = (Resolve-Path "configs.cpp").Path
           $content = [System.IO.File]::ReadAllText($path)
-          $content = $content -creplace '(?<![\w:.>])data(?=\s*\[)', '::data'
-          $content = $content.Replace("memcpy(data,", "memcpy(::data,")
-          $content = $content.Replace("sizeof(data)", "sizeof(::data)")
+          $content = $content.Replace('swscanf(value, L"%f", &dbValue)', 'swscanf(value, L"%lf", &dbValue)')
+          [System.IO.File]::WriteAllText($path, $content)
+
+          $path = (Resolve-Path "configs.hpp").Path
+          $content = [System.IO.File]::ReadAllText($path)
+          $content = $content.Replace('T::key_type numKey;', 'unsigned long rawKey;')
+          $content = $content.Replace('swscanf(pName, L"%d", &numKey)', 'swscanf(pName, L"%lu", &rawKey)')
+          $content = $content.Replace('m.insert(pair<T::key_type,wstring>(numKey,sVal));', 'T::key_type numKey = static_cast<T::key_type>(rawKey); if (static_cast<unsigned long>(numKey) != rawKey) continue; m.insert(pair<T::key_type,wstring>(numKey,sVal));')
           [System.IO.File]::WriteAllText($path, $content)
 
       - name: Compilar Kitserver x86
@@ -75,5 +94,8 @@ jobs:
         with:
           name: kitserver2010-build
           path: |
-            kitserver2010/src/*.dll
+            kitserver2010/src/kload.dll
+            kitserver2010/src/afsio.dll
+            kitserver2010/src/afs2fs.dll
+            kitserver2010/src/kserv.dll
             kitserver2010/src/manager.exe

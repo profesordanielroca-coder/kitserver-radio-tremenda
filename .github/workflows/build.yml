@@ -56,6 +56,7 @@ jobs:
           if errorlevel 1 exit /b 1
           set INCLUDE=%INCLUDE%;%DX_INCLUDE%;%CD%\mfc
           set LIB=%LIB%;%DX_LIB%
+                    set CL=/D_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
           nmake kload.dll afsio.dll afs2fs.dll kserv.dll manager.exe
 
       - name: Guardar archivos compilados

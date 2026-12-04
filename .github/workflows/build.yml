@@ -36,7 +36,7 @@ jobs:
 
           "DX_INCLUDE=$($inc.DirectoryName)" >> $env:GITHUB_ENV
           "DX_LIB=$($lib.DirectoryName)" >> $env:GITHUB_ENV
-          
+
       - name: Adaptar codigo antiguo a VS2022
         shell: powershell
         working-directory: kitserver2010/src
@@ -47,7 +47,8 @@ jobs:
             $content = $content.Replace("using namespace stdext;", "")
             [System.IO.File]::WriteAllText($path, $content)
           }
-                - name: Corregir conflicto de data
+
+      - name: Corregir conflicto de data
         shell: powershell
         working-directory: kitserver2010/src
         run: |
@@ -57,6 +58,7 @@ jobs:
           $content = $content.Replace("memcpy(data,", "memcpy(::data,")
           $content = $content.Replace("sizeof(data)", "sizeof(::data)")
           [System.IO.File]::WriteAllText($path, $content)
+
       - name: Compilar Kitserver x86
         shell: cmd
         working-directory: kitserver2010/src
@@ -65,7 +67,7 @@ jobs:
           if errorlevel 1 exit /b 1
           set INCLUDE=%INCLUDE%;%DX_INCLUDE%;%CD%\mfc
           set LIB=%LIB%;%DX_LIB%
-                    set CL=/D_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
+          set CL=/D_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
           nmake kload.dll afsio.dll afs2fs.dll kserv.dll manager.exe
 
       - name: Guardar archivos compilados
